@@ -16,4 +16,5 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   videoAutostart: (env.VIDEO_AUTOSTART ?? 'true') === 'true',
+  dbPath: env.DB_PATH ?? './data/incident-response.sqlite',
 };

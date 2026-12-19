@@ -217,3 +217,173 @@ export interface ActiveFault {
   until: number | null;
   value?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Live Incident Response domain contracts
+// ---------------------------------------------------------------------------
+
+export type FreshnessState = 'fresh' | 'delayed' | 'stale' | 'disconnected';
+
+export type VideoFreshnessState = 'live' | 'connecting' | 'reconnecting' | 'frozen' | 'disconnected' | 'off';
+
+export interface FreshnessThresholds {
+  freshMs: number;
+  delayedMs: number;
+  staleMs: number;
+  videoFreezeMs: number;
+}
+
+export const DEFAULT_FRESHNESS_THRESHOLDS: FreshnessThresholds = {
+  freshMs: 3000,
+  delayedMs: 8000,
+  staleMs: 15000,
+  videoFreezeMs: 2500,
+};
+
+export type ParticipantRole = 'commander' | 'responder' | 'observer';
+
+export type PresenceStatus = 'online' | 'away' | 'offline';
+
+export interface ParticipantProfile {
+  id: string;
+  displayName: string;
+  role: ParticipantRole;
+  latitude: number;
+  longitude: number;
+  presence: PresenceStatus;
+  lastSeenAt: number;
+  createdAt: number;
+}
+
+export interface SessionCreateRequest {
+  displayName: string;
+  role?: ParticipantRole;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface SessionResponse {
+  token: string;
+  participant: ParticipantProfile;
+}
+
+export type IncidentStatus = 'active' | 'ended';
+
+export interface IncidentSummary {
+  id: string;
+  title: string;
+  description: string;
+  status: IncidentStatus;
+  createdBy: string;
+  createdByName: string;
+  createdAt: number;
+  endedAt: number | null;
+  endedBy: string | null;
+  endedByName: string | null;
+  activeMemberCount: number;
+  totalMemberCount: number;
+  isMember?: boolean;
+}
+
+export interface CreateIncidentRequest {
+  title: string;
+  description?: string;
+}
+
+export interface IncidentMember {
+  incidentId: string;
+  participantId: string;
+  displayName: string;
+  role: ParticipantRole;
+  latitude: number;
+  longitude: number;
+  presence: PresenceStatus;
+  joinedAt: number;
+  leftAt: number | null;
+  isActive: boolean;
+}
+
+export type MarkerCategory = 'hazard' | 'fire' | 'medical' | 'staging' | 'evacuation' | 'waypoint' | 'note';
+
+export interface IncidentMarker {
+  id: string;
+  incidentId: string;
+  authorId: string;
+  authorName: string;
+  title: string;
+  category: MarkerCategory;
+  description: string;
+  latitude: number;
+  longitude: number;
+  altitude: number;
+  createdAt: number;
+}
+
+export interface CreateMarkerRequest {
+  title: string;
+  category: MarkerCategory;
+  description?: string;
+  latitude: number;
+  longitude: number;
+  altitude?: number;
+}
+
+export interface IncidentMessage {
+  id: string;
+  incidentId: string;
+  senderId: string;
+  senderName: string;
+  recipientId: string | null;
+  recipientName: string | null;
+  clientMsgId: string;
+  body: string;
+  createdAt: number;
+}
+
+export interface SendMessageRequest {
+  body: string;
+  recipientId?: string | null;
+  clientMsgId?: string;
+}
+
+export type IncidentEventType =
+  | 'INCIDENT_CREATED'
+  | 'PARTICIPANT_JOINED'
+  | 'PARTICIPANT_LEFT'
+  | 'INCIDENT_ENDED'
+  | 'MARKER_ADDED'
+  | 'MARKER_REMOVED'
+  | 'MESSAGE_SENT'
+  | 'DIRECT_MESSAGE_SENT'
+  | 'DRONE_COMMAND'
+  | 'DRONE_ALERT';
+
+export interface IncidentEvent {
+  seq: number;
+  id: string;
+  incidentId: string;
+  eventType: IncidentEventType;
+  actorId: string;
+  actorName: string;
+  payload: Record<string, unknown>;
+  createdAt: number;
+}
+
+export interface IncidentDetail {
+  incident: IncidentSummary;
+  members: IncidentMember[];
+  markers: IncidentMarker[];
+  messages: IncidentMessage[];
+  events: IncidentEvent[];
+  lastSeq: number;
+}
+
+export type IncidentChannel = 'state' | 'members' | 'markers' | 'chat' | 'events';
+
+export function incidentTopic(incidentId: string, channel: IncidentChannel): string {
+  return `incident/${incidentId}/${channel}`;
+}
+
+export function incidentDmTopic(incidentId: string, participantId: string): string {
+  return `incident/${incidentId}/dm/${participantId}`;
+}

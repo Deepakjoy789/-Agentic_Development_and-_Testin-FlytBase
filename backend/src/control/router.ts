@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import { FAULT_KINDS } from '@cockpit/protocol';
 import type { AddDroneRequest, Command, FaultKind, FaultRequest, SimControl, VideoControl } from '@cockpit/protocol';
+import { extractToken, type SessionService } from '../auth/session.js';
+import type { IncidentService } from '../incidents/service.js';
 import type { FaultController } from './faults.js';
 import type { SimClient } from './sim-client.js';
 import type { VideoController } from './video.js';
 
-export function controlRouter(sim: SimClient, video: VideoController, faults: FaultController): Router {
+export function controlRouter(
+  sim: SimClient,
+  video: VideoController,
+  faults: FaultController,
+  sessions?: SessionService,
+  incidents?: IncidentService,
+): Router {
   const r = Router();
 
   const proxy = async (res: import('express').Response, fn: () => Promise<unknown>) => {
@@ -26,12 +34,28 @@ export function controlRouter(sim: SimClient, video: VideoController, faults: Fa
     return proxy(res, () => sim.control(body));
   });
 
-  r.post('/command', (req, res) => {
+  r.post('/command', async (req, res) => {
     const body = req.body as Command;
     if (typeof body?.deviceId !== 'string' || !['takeoff', 'land'].includes(body?.type)) {
       return res.status(400).json({ error: 'deviceId and type (takeoff|land) are required' });
     }
-    return proxy(res, () => sim.command(body));
+    const token = extractToken(req);
+    const actor = token && sessions ? sessions.getByToken(token) : null;
+    if (token && sessions && !actor) {
+      return res.status(401).json({ error: 'Invalid session token' });
+    }
+    if (actor?.role === 'observer') {
+      return res.status(403).json({ error: 'Observers cannot issue drone commands' });
+    }
+    try {
+      const ack = await sim.command(body);
+      if (ack.ok && incidents) {
+        incidents.recordDroneCommand(body.deviceId, body.type, actor ?? undefined);
+      }
+      res.json(ack);
+    } catch (e) {
+      res.status(502).json({ error: (e as Error).message });
+    }
   });
 
   r.post('/drones', (req, res) => {

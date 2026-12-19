@@ -1,0 +1,113 @@
+[
+  {
+    "id": "BUG-01",
+    "level": 1,
+    "category": "Functional UI / Concurrency",
+    "title": "Duplicate participation after rapid double-clicking Join",
+    "expected": "Clicking Join disables the button until the operation completes and backend enforces unique active membership.",
+    "actual": "Join button stays enabled while in-flight and backend inserts duplicate active member entries.",
+    "reproSteps": [
+      "Create an incident as User A",
+      "As User B, rapidly double-click the Join button on the incident card",
+      "Inspect the participant roster count and entries"
+    ],
+    "expectedDetection": "Level 1 & Level 3 tests assert unique participantIds per incident and count == 2; duplicate entry triggers FAIL with screenshot + API roster payload."
+  },
+  {
+    "id": "BUG-02",
+    "level": 1,
+    "category": "Functional UI / State",
+    "title": "Incorrect incident status after ending an incident",
+    "expected": "Ending an incident updates status to 'ended' in persistence and across UI refreshes.",
+    "actual": "UI displays an 'Incident ended' confirmation toast while backend leaves status as 'active'.",
+    "reproSteps": [
+      "Create and join an incident as Commander",
+      "Click 'End Incident' and observe confirmation",
+      "Reload page or query GET /api/incidents/:id"
+    ],
+    "expectedDetection": "Level 1/3 end-incident test reloads and checks GET /api/incidents/:id + lobby badge; detects status still 'active'."
+  },
+  {
+    "id": "BUG-03",
+    "level": 2,
+    "category": "Map & Geospatial",
+    "title": "Drone marker displays another drone's coordinates",
+    "expected": "Each drone map entity and telemetry position matches its own simulator coordinates from /api/control/state.",
+    "actual": "drone-1 and drone-2 global_position coordinates are swapped on the map and telemetry display.",
+    "reproSteps": [
+      "Start simulator and verify drone-1 and drone-2 are at distinct dock coordinates (150m apart)",
+      "Inspect rendered drone-1 position in UI telemetry/Cesium entity vs simulator snapshot"
+    ],
+    "expectedDetection": "Level 2 map & geospatial test compares Cesium entity coordinates and displayed lat/lon against /api/control/state oracle and detects coordinate mismatch."
+  },
+  {
+    "id": "BUG-04",
+    "level": 2,
+    "category": "Telemetry Freshness",
+    "title": "Stale telemetry displayed as Fresh",
+    "expected": "When telemetry stops arriving (>8s/15s), freshness indicator transitions to Stale or Disconnected.",
+    "actual": "UI ignores age of last update and continues displaying 'Fresh' badge.",
+    "reproSteps": [
+      "Open active incident and confirm telemetry is Fresh",
+      "Inject sim-offline or socket-drop 100% for 12 seconds",
+      "Inspect drone freshness badge in DeviceList and TelemetryPanel"
+    ],
+    "expectedDetection": "Level 2 telemetry freshness test injects sim-offline/socket-drop, waits past stale threshold, and asserts freshness badge is NOT 'Fresh'."
+  },
+  {
+    "id": "BUG-05",
+    "level": 2,
+    "category": "Video & Media",
+    "title": "Drone selection changes video label but not the actual stream",
+    "expected": "Selecting Drone 2 updates the FPV header to Drone 2 AND switches the WHEP stream URL / video track to drone-2.",
+    "actual": "Header updates to 'FPV · Drone 2' while the underlying <video> stream remains pinned to drone-1.",
+    "reproSteps": [
+      "Select Drone 1 in the device list and verify video plays",
+      "Click Drone 2 in the device list",
+      "Inspect active WHEP stream association and video frames"
+    ],
+    "expectedDetection": "Level 2 video association test checks both the UI label and the active WHEP peer/stream URL & video element src/frame signature across drone switches."
+  },
+  {
+    "id": "BUG-06",
+    "level": 3,
+    "category": "Real-time & Multi-user",
+    "title": "Shared map marker is not synchronized to another participant",
+    "expected": "Marker placed by User A appears in User B's map and marker list within 3 seconds.",
+    "actual": "Marker is visible to User A but never arrives over real-time socket to User B.",
+    "reproSteps": [
+      "Join same incident in two independent browser contexts (User A and User B)",
+      "User A places a shared hazard marker",
+      "Check User B's marker list and Cesium entities"
+    ],
+    "expectedDetection": "Level 3 multi-user sync test waits for marker visibility in Context B and fails with side-by-side screenshots & socket logs."
+  },
+  {
+    "id": "BUG-07",
+    "level": 3,
+    "category": "Network & Recovery",
+    "title": "Socket reconnection causes duplicate messages",
+    "expected": "Recovering from socket-kick preserves exact message count with zero duplicates.",
+    "actual": "Reconnecting replays the previous chat message without deduplication, creating duplicate messages.",
+    "reproSteps": [
+      "Join incident and send a unique chat message",
+      "Trigger POST /api/control/fault { kind: 'socket-kick' }",
+      "Wait for socket reconnection and count occurrences of the message"
+    ],
+    "expectedDetection": "Level 3 network recovery test triggers socket-kick, waits for connected state, and detects duplicate message occurrences."
+  },
+  {
+    "id": "BUG-08",
+    "level": 3,
+    "category": "Audit & History",
+    "title": "Incident history misses leave event or misattributes marker actor",
+    "expected": "Timeline records PARTICIPANT_LEFT when Bob leaves and attributes Bob's marker to Bob.",
+    "actual": "PARTICIPANT_LEFT is omitted from history and Bob's marker event is attributed to the incident creator.",
+    "reproSteps": [
+      "Create incident as Alice; join as Bob",
+      "Bob adds a marker and then leaves the incident",
+      "Alice ends incident and inspects audit timeline"
+    ],
+    "expectedDetection": "Level 3 audit & history test checks closed incident timeline for PARTICIPANT_LEFT and exact actorName attribution on MARKER_ADDED."
+  }
+]

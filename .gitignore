@@ -3,3 +3,6 @@ dist
 .env
 *.log
 .DS_Store
+backend/data/
+testing/evidence/screenshots/
+testing/reports/run-*.json

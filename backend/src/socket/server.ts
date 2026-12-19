@@ -1,9 +1,10 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
-import { CLIENT_EVENTS, SIM_EVENTS } from '@cockpit/protocol';
-import type { Command, CommandAck, PublishMessage } from '@cockpit/protocol';
-import type { RetainedStore } from './retained.js';
+import { CLIENT_EVENTS, SIM_EVENTS, parseTopic, topic } from '@cockpit/protocol';
+import type { AlertPayload, Command, CommandAck, PublishMessage } from '@cockpit/protocol';
+import type { BugRegistry } from '../bugs/registry.js';
 import type { FaultController } from '../control/faults.js';
+import type { RetainedStore } from './retained.js';
 
 export interface SocketDeps {
   simSharedSecret: string;
@@ -11,8 +12,10 @@ export interface SocketDeps {
   retained: RetainedStore;
   onCommand: (cmd: Command) => Promise<CommandAck>;
   onSimStatus: (connected: boolean) => void;
+  onDroneAlert?: (deviceId: string, alert: AlertPayload) => void;
   /** Set after construction so the controller can kick sockets through the hub. */
   faults?: () => FaultController | undefined;
+  bugs?: () => BugRegistry | undefined;
 }
 
 export interface SocketHub {
@@ -28,9 +31,24 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
 
   const faults = () => deps.faults?.();
 
-  const publish = (msg: PublishMessage) => {
+  const rewriteForActiveBugs = (msg: PublishMessage): PublishMessage => {
+    const bugReg = deps.bugs?.();
+    if (!bugReg?.isActive('BUG-03')) return msg;
+    const parsed = parseTopic(msg.topic);
+    if (!parsed || parsed.attribute !== 'global_position') return msg;
+    if (parsed.deviceId === 'drone-1') {
+      return { topic: topic(parsed.orgId, 'drone-2', 'global_position'), payload: msg.payload };
+    }
+    if (parsed.deviceId === 'drone-2') {
+      return { topic: topic(parsed.orgId, 'drone-1', 'global_position'), payload: msg.payload };
+    }
+    return msg;
+  };
+
+  const publish = (rawMsg: PublishMessage) => {
     const f = faults();
-    if (f?.shouldDrop(msg.topic)) return;
+    if (f?.shouldDrop(rawMsg.topic)) return;
+    const msg = rewriteForActiveBugs(rawMsg);
     if (!msg.topic.endsWith('/alerts')) deps.retained.set(msg.topic, msg.payload);
     const emit = () => io.of('/').to(msg.topic).emit(msg.topic, msg.payload);
     const delay = f?.delayFor() ?? 0;
@@ -73,7 +91,15 @@ export function attachSocket(httpServer: HttpServer, deps: SocketDeps): SocketHu
   sim.on('connection', (socket) => {
     deps.onSimStatus(true);
     socket.on(SIM_EVENTS.PUBLISH, (msg: PublishMessage) => {
-      if (msg && typeof msg.topic === 'string') publish(msg);
+      if (msg && typeof msg.topic === 'string') {
+        publish(msg);
+        if (deps.onDroneAlert) {
+          const parsed = parseTopic(msg.topic);
+          if (parsed && parsed.attribute === 'alerts' && msg.payload) {
+            deps.onDroneAlert(parsed.deviceId, msg.payload as AlertPayload);
+          }
+        }
+      }
     });
     socket.on('disconnect', () => deps.onSimStatus(sim.sockets.size > 0));
   });

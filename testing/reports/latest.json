@@ -1,0 +1,515 @@
+{
+  "runId": "run-2026-12-19T13-05-02-674Z",
+  "startedAt": "2026-12-19T13:05:02.674Z",
+  "finishedAt": "2026-12-19T13:05:44.417Z",
+  "durationMs": 41743,
+  "scope": "all",
+  "health": "HEALTHY",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "warnings": 0,
+    "inconclusive": 0,
+    "criticalFailures": 0
+  },
+  "results": [
+    {
+      "id": "L1-01",
+      "scenario": "Visual, Responsive UI & Form Validation",
+      "level": 1,
+      "category": "Visual & Responsive UI",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "durationMs": 746,
+      "expected": "Form validates short inputs, mobile viewport fits without horizontal overflow, and zero console/5xx errors occur.",
+      "actual": "Login validation, responsive layout, and lobby UI rendered cleanly with zero errors.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L1-01_main.png",
+        "timestamp": "2026-12-19T13:05:03.498Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "reproduction_steps": [
+          "Open http://localhost:4010 at desktop (1440x900) and mobile (390x844) viewports",
+          "Submit empty/short login name and verify validation error",
+          "Sign in and verify lobby controls render with zero console/network 5xx errors"
+        ]
+      }
+    },
+    {
+      "id": "L1-02",
+      "scenario": "End-to-End Incident Lifecycle & Closure Persistence",
+      "level": 1,
+      "category": "End-to-end Workflow",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 2744,
+      "expected": "Ending an incident persists status='ended' in UI, across reload, and in GET /api/incidents/:id.",
+      "actual": "Incident inc-51e1d1e4 transitioned to 'ended' in UI and persisted across reload.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L1-02_main.png",
+        "timestamp": "2026-12-19T13:05:06.244Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "apiSnapshot": {
+          "id": "inc-51e1d1e4",
+          "title": "Fire Sector 3500",
+          "description": "Industrial fire drill",
+          "status": "ended",
+          "createdBy": "usr-9b9696f6",
+          "createdByName": "QA-Commander",
+          "createdAt": 1797685503882,
+          "endedAt": 1797685505043,
+          "endedBy": "usr-9b9696f6",
+          "endedByName": "QA-Commander",
+          "activeMemberCount": 1,
+          "totalMemberCount": 1,
+          "isMember": false
+        },
+        "reproduction_steps": [
+          "Sign in as Commander, create a live incident",
+          "Verify drone list & telemetry panel load in workspace",
+          "Send group message, place shared marker, then click End Incident",
+          "Reload browser and inspect incident status in UI and API"
+        ]
+      }
+    },
+    {
+      "id": "L1-03",
+      "scenario": "Duplicate Participation Guard on Rapid Double-Click Join",
+      "level": 1,
+      "category": "Functional UI",
+      "status": "PASS",
+      "severity": "HIGH",
+      "durationMs": 2662,
+      "expected": "Rapid double-clicking Join adds QA-DoubleClick exactly once (1 API row, 1 UI roster entry).",
+      "actual": "QA-DoubleClick joined exactly once without duplicate participant entries.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L1-03_main.png",
+        "timestamp": "2026-12-19T13:05:08.913Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "apiSnapshot": [
+          {
+            "incidentId": "inc-ffc8fe26",
+            "participantId": "usr-49e64bf1",
+            "displayName": "QA-Creator",
+            "role": "commander",
+            "latitude": 18.5204,
+            "longitude": 73.8567,
+            "presence": "online",
+            "joinedAt": 1797685506633,
+            "leftAt": null,
+            "isActive": true
+          },
+          {
+            "incidentId": "inc-ffc8fe26",
+            "participantId": "usr-2c1f986d",
+            "displayName": "QA-DoubleClick",
+            "role": "responder",
+            "latitude": 18.5204,
+            "longitude": 73.8567,
+            "presence": "online",
+            "joinedAt": 1797685507066,
+            "leftAt": null,
+            "isActive": true
+          }
+        ],
+        "reproduction_steps": [
+          "User A creates an active incident",
+          "User B rapidly double-clicks the Join Incident button",
+          "Inspect participant list in UI and API for duplicate entries of User B"
+        ]
+      }
+    },
+    {
+      "id": "L2-01",
+      "scenario": "API & Live Telemetry Data Consistency",
+      "level": 2,
+      "category": "API, Data & Telemetry",
+      "status": "PASS",
+      "severity": "HIGH",
+      "durationMs": 1427,
+      "expected": "UI telemetry matches simulator snapshot (drone-1 ID, battery within 3%, and live takeoff status).",
+      "actual": "drone-1 telemetry matched simulator (battery=100 %, flight=taking_off).",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L2-01_main.png",
+        "timestamp": "2026-12-19T13:05:10.413Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "apiSnapshot": {
+          "id": "drone-1",
+          "status": "standby",
+          "latitude": 18.5613,
+          "longitude": 73.69439999999997,
+          "height": 0,
+          "heading": 47,
+          "battery": 100
+        },
+        "telemetrySnapshot": {
+          "uiDroneId": "drone-1",
+          "uiBatteryText": "100 %",
+          "uiStatus": "taking_off"
+        },
+        "reproduction_steps": [
+          "Ensure simulator is running and join a live incident",
+          "Select drone-1 and compare UI Drone ID, battery, and coordinates against /api/control/state",
+          "Issue takeoff command from UI and verify status transitions away from standby"
+        ]
+      }
+    },
+    {
+      "id": "L2-02",
+      "scenario": "Map & Geospatial Coordinate Parity",
+      "level": 2,
+      "category": "Map & Geospatial",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 1293,
+      "expected": "Rendered Cesium drone-1 and drone-2 positions match simulator coordinates within 15m.",
+      "actual": "drone-1 delta=0.00m, drone-2 delta=0.00m (within threshold).",
+      "metrics": {
+        "drone1ErrorMeters": 0,
+        "drone2ErrorMeters": 0
+      },
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L2-02_main.png",
+        "timestamp": "2026-12-19T13:05:11.714Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "apiSnapshot": {
+          "d1Sim": {
+            "id": "drone-1",
+            "status": "standby",
+            "latitude": 18.5613,
+            "longitude": 73.69439999999997,
+            "height": 0,
+            "heading": 47,
+            "battery": 100
+          },
+          "d2Sim": {
+            "id": "drone-2",
+            "status": "standby",
+            "latitude": 18.561299994667607,
+            "longitude": 73.6958230017932,
+            "height": 0,
+            "heading": 134,
+            "battery": 100
+          }
+        },
+        "telemetrySnapshot": {
+          "drone-1": {
+            "lat": 18.5613,
+            "lon": 73.6944,
+            "height": 0,
+            "freshness": "fresh",
+            "label": "Drone 1 taking_off"
+          },
+          "drone-2": {
+            "lat": 18.5613,
+            "lon": 73.695823,
+            "height": 0,
+            "freshness": "fresh",
+            "label": "Drone 2 standby"
+          },
+          "drone-3": {
+            "lat": 18.5613,
+            "lon": 73.697246,
+            "height": 0,
+            "freshness": "fresh",
+            "label": "Drone 3 standby"
+          },
+          "drone-4": {
+            "lat": 18.5613,
+            "lon": 73.698669,
+            "height": 0,
+            "freshness": "fresh",
+            "label": "Drone 4 standby"
+          }
+        },
+        "reproduction_steps": [
+          "Open active incident workspace and wait for Cesium map entities to hydrate",
+          "Fetch ground-truth drone-1 and drone-2 coordinates from /api/control/state",
+          "Compare Cesium entity coordinates and UI telemetry coordinates against ground truth"
+        ]
+      }
+    },
+    {
+      "id": "L2-03",
+      "scenario": "Video Stream Association & Drone Switching",
+      "level": 2,
+      "category": "Video & Media",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 2382,
+      "expected": "Switching to Drone 2 updates header, switches active WHEP stream to /drone-2/whep, and decodes frames.",
+      "actual": "Switched from http://localhost:8889/drone-1/whep to http://localhost:8889/drone-2/whep with 3 decoded frames.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L2-03_main.png",
+        "timestamp": "2026-12-19T13:05:14.105Z",
+        "consoleErrors": [
+          "[2026-12-19T13:05:13.418Z] Failed to load resource: the server responded with a status of 401 ()",
+          "[2026-12-19T13:05:13.792Z] Failed to load resource: the server responded with a status of 401 ()"
+        ],
+        "networkErrors": [],
+        "telemetrySnapshot": {
+          "headerLabel": "FPV · Drone 2",
+          "droneIdAttr": "drone-2",
+          "url1": "http://localhost:8889/drone-1/whep",
+          "url2": "http://localhost:8889/drone-2/whep",
+          "frames2": 3
+        },
+        "reproduction_steps": [
+          "Open incident workspace with Drone 1 selected and verify video reaches live state",
+          "Switch video selector from drone-1 to drone-2",
+          "Verify header label, data-drone-id, WHEP stream URL (/drone-2/whep), and decoded frame progression"
+        ]
+      }
+    },
+    {
+      "id": "L2-04",
+      "scenario": "Telemetry Freshness & Video Freeze Detection",
+      "level": 2,
+      "category": "Telemetry & Video Freshness",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 16243,
+      "expected": "Stale telemetry transitions from fresh -> stale/disconnected; frozen video is never labelled live.",
+      "actual": "Stale telemetry detected (stale) and frozen video detected (frozen).",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L2-04_stale_telemetry.png",
+        "secondaryScreenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L2-04_frozen_video.png",
+        "timestamp": "2026-12-19T13:05:30.358Z",
+        "consoleErrors": [
+          "[2026-12-19T13:05:15.708Z] Failed to load resource: the server responded with a status of 401 ()",
+          "[2026-12-19T13:05:16.049Z] Failed to load resource: the server responded with a status of 401 ()"
+        ],
+        "networkErrors": [],
+        "telemetrySnapshot": {
+          "telemetryBadgeDuringFault": "stale",
+          "videoBadgeDuringFreeze": "frozen"
+        },
+        "reproduction_steps": [
+          "Open incident workspace and confirm drone-1 telemetry is Fresh and video is Live",
+          "Inject sim-offline fault for 10s; wait 9s and verify telemetry freshness becomes Stale/Disconnected (never Fresh)",
+          "Clear sim-offline and inject video-freeze on drone-1 for 6s; verify video state never shows Live while frozen"
+        ]
+      }
+    },
+    {
+      "id": "L3-01",
+      "scenario": "Multi-User Real-Time Marker, Group Chat & DM Sync",
+      "level": 3,
+      "category": "Real-time & Multi-user",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 3827,
+      "expected": "Shared marker, group message, and 1:1 DM synchronize to Bob within 5s without duplicates.",
+      "actual": "Marker synced in 1412ms; group & DM delivered to Bob.",
+      "metrics": {
+        "markerSyncLatencyMs": 1412
+      },
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-01_bob.png",
+        "secondaryScreenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-01_alice.png",
+        "timestamp": "2026-12-19T13:05:34.200Z",
+        "consoleErrors": [
+          "[2026-12-19T13:05:33.076Z] Failed to load resource: the server responded with a status of 401 ()",
+          "[2026-12-19T13:05:33.414Z] Failed to load resource: the server responded with a status of 401 ()"
+        ],
+        "networkErrors": [],
+        "reproduction_steps": [
+          "Open two independent browser contexts: Commander Alice and Responder Bob",
+          "Alice creates incident; Bob joins it",
+          "Alice places shared marker \"Hazmat Barrel\" and sends group chat + 1:1 DM to Bob",
+          "Verify Bob receives marker, group chat, and DM in real time without duplicates"
+        ]
+      }
+    },
+    {
+      "id": "L3-02",
+      "scenario": "Browser Refresh & Late-Joiner State Hydration",
+      "level": 3,
+      "category": "State & Persistence",
+      "status": "PASS",
+      "severity": "HIGH",
+      "durationMs": 3195,
+      "expected": "Reload and late-joiner sessions hydrate complete historical messages and markers.",
+      "actual": "Both refreshed session and late joiner Carol hydrated Sector Clear and Hydrant-1.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-02_main.png",
+        "timestamp": "2026-12-19T13:05:37.457Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "reproduction_steps": [
+          "Alice creates incident, adds marker \"Hydrant-1\" and sends message \"Sector Clear\"",
+          "Reload Alice browser and confirm incident state, marker, and message remain intact",
+          "Open late-joining Responder Carol and verify she sees prior markers, messages, and history"
+        ]
+      }
+    },
+    {
+      "id": "L3-03",
+      "scenario": "Socket Disconnection & Duplicate-Free Recovery",
+      "level": 3,
+      "category": "Network & Recovery",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "durationMs": 1813,
+      "expected": "Socket reconnects cleanly after socket-kick with exactly 1 copy of the message in UI and DB.",
+      "actual": "Socket reconnected cleanly; message count remained 1 in UI and API.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-03_main.png",
+        "timestamp": "2026-12-19T13:05:39.362Z",
+        "consoleErrors": [
+          "[2026-12-19T13:05:39.261Z] Failed to load resource: the server responded with a status of 401 ()"
+        ],
+        "networkErrors": [],
+        "apiSnapshot": [
+          {
+            "id": "msg-4a741ab3-b",
+            "incidentId": "inc-4df1c515",
+            "senderId": "usr-3539e5f4",
+            "senderName": "QA-Recovery",
+            "recipientId": null,
+            "recipientName": null,
+            "clientMsgId": "cm-1797685538054-nhs98x",
+            "body": "RecoveryToken-1797685538010",
+            "createdAt": 1797685538058
+          }
+        ],
+        "reproduction_steps": [
+          "Open incident as Responder and send unique message \"RecoveryToken-XYZ\"",
+          "Trigger POST /api/control/fault { kind: \"socket-kick\" }",
+          "Wait for SocketBadge to reconnect and verify message appears exactly once (zero duplicates)"
+        ]
+      }
+    },
+    {
+      "id": "L3-04",
+      "scenario": "Closed Incident Audit History & Actor Attribution",
+      "level": 3,
+      "category": "Audit & History",
+      "status": "PASS",
+      "severity": "HIGH",
+      "durationMs": 2209,
+      "expected": "Audit timeline preserves PARTICIPANT_LEFT (Bob-Audit), MARKER_ADDED (actor=Bob-Audit), and INCIDENT_ENDED.",
+      "actual": "All lifecycle and collaboration audit events present with accurate actor attribution.",
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-04_main.png",
+        "timestamp": "2026-12-19T13:05:41.584Z",
+        "consoleErrors": [
+          "[2026-12-19T13:05:41.419Z] Failed to load resource: the server responded with a status of 401 ()"
+        ],
+        "networkErrors": [],
+        "apiSnapshot": [
+          {
+            "seq": 1409,
+            "id": "evt-e9852be4-ee9",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "INCIDENT_CREATED",
+            "actorId": "usr-b0194a09",
+            "actorName": "Alice-Audit",
+            "payload": {
+              "title": "Audit Check 0001",
+              "description": ""
+            },
+            "createdAt": 1797685540048
+          },
+          {
+            "seq": 1410,
+            "id": "evt-e1435746-2c0",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "PARTICIPANT_JOINED",
+            "actorId": "usr-b0194a09",
+            "actorName": "Alice-Audit",
+            "payload": {
+              "role": "commander"
+            },
+            "createdAt": 1797685540048
+          },
+          {
+            "seq": 1411,
+            "id": "evt-2f3b04b5-94e",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "PARTICIPANT_JOINED",
+            "actorId": "usr-b5846b77",
+            "actorName": "Bob-Audit",
+            "payload": {
+              "role": "responder"
+            },
+            "createdAt": 1797685540214
+          },
+          {
+            "seq": 1412,
+            "id": "evt-e0e52842-205",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "MARKER_ADDED",
+            "actorId": "usr-b5846b77",
+            "actorName": "Bob-Audit",
+            "payload": {
+              "markerId": "mrk-547dc129-3",
+              "title": "Bob-Marker",
+              "category": "hazard",
+              "latitude": 18.5204,
+              "longitude": 73.8567
+            },
+            "createdAt": 1797685540376
+          },
+          {
+            "seq": 1413,
+            "id": "evt-cd938904-bca",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "PARTICIPANT_LEFT",
+            "actorId": "usr-b5846b77",
+            "actorName": "Bob-Audit",
+            "payload": {
+              "role": "responder"
+            },
+            "createdAt": 1797685540433
+          },
+          {
+            "seq": 1414,
+            "id": "evt-58430f0f-d40",
+            "incidentId": "inc-86eb9eea",
+            "eventType": "INCIDENT_ENDED",
+            "actorId": "usr-b0194a09",
+            "actorName": "Alice-Audit",
+            "payload": {},
+            "createdAt": 1797685541244
+          }
+        ],
+        "reproduction_steps": [
+          "Commander Alice creates incident; Responder Bob joins",
+          "Bob places marker \"Bob-Marker\" and then clicks Leave",
+          "Alice clicks End Incident and opens History tab",
+          "Verify closed audit timeline includes PARTICIPANT_LEFT for Bob and MARKER_ADDED attributed to Bob"
+        ]
+      }
+    },
+    {
+      "id": "L3-05",
+      "scenario": "Performance, Accessibility & Role-Based Permissions (RBAC)",
+      "level": 3,
+      "category": "Performance, Accessibility & Security",
+      "status": "PASS",
+      "severity": "HIGH",
+      "durationMs": 2661,
+      "expected": "Observer is restricted in both UI and API (403), keyboard navigation focuses controls, and load latency < 10s.",
+      "actual": "RBAC enforced (UI disabled + 403 API), keyboard focus='BUTTON', load+signin=377ms.",
+      "metrics": {
+        "loadAndSignInMs": 377
+      },
+      "evidence": {
+        "screenshot": "/evidence/screenshots/run-2026-12-19T13-05-02-674Z_L3-05_main.png",
+        "timestamp": "2026-12-19T13:05:44.272Z",
+        "consoleErrors": [],
+        "networkErrors": [],
+        "reproduction_steps": [
+          "Measure page load time and keyboard Tab navigation across login & lobby controls",
+          "Sign in as Observer and verify create-incident form is blocked and End Incident / Marker / Drone Command are disabled or rejected with 403"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IncidentGuard — Intelligent QA &amp; Verification System</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1016; --panel: #161b24; --panel2: #1d2330; --line: #2a3345;
+    --fg: #e6ebf5; --muted: #8f9bb3; --ok: #1eae6d; --bad: #f8473a; --warn: #fdb022; --accent: #6d8ad3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 Inter, system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 18px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .health-pill { padding: 5px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; letter-spacing: 0.05em; }
+  .health-HEALTHY { background: #1eae6d33; color: #78cea7; border: 1px solid #1eae6d; }
+  .health-UNHEALTHY { background: #f8473a33; color: #fb9189; border: 1px solid #f8473a; }
+  .health-UNKNOWN { background: #2a3345; color: var(--muted); }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  button { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: #3b5ec2; border-color: transparent; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .PASS { background: #1eae6d33; color: #78cea7; }
+  .FAIL { background: #f8473a33; color: #fb9189; }
+  .WARNING { background: #fdb02233; color: #fdb022; }
+  .INCONCLUSIVE { background: #2a3345; color: var(--muted); }
+  .detail-box { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 8px; display: grid; grid-template-columns: 1fr 320px; gap: 14px; }
+  .detail-box img { width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+  pre { background: #0b0e13; padding: 8px; border-radius: 6px; overflow: auto; max-height: 180px; font-size: 12px; margin: 4px 0; }
+  @media (max-width: 900px) { .detail-box { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>IncidentGuard — Intelligent QA &amp; Verification System</h1>
+    <div class="sub">Real-browser Playwright verification across Level 1, Level 2 &amp; Level 3</div>
+  </div>
+  <div id="health-pill" class="health-pill health-UNKNOWN">NO RUN YET</div>
+</header>
+
+<main>
+  <div class="controls">
+    <button class="primary" onclick="triggerRun('all')" id="btn-all">Run All Tests (L1–L3)</button>
+    <button onclick="triggerRun('level1')" id="btn-l1">Run Level 1 (UI &amp; Workflow)</button>
+    <button onclick="triggerRun('level2')" id="btn-l2">Run Level 2 (Map, Video &amp; Telemetry)</button>
+    <button onclick="triggerRun('level3')" id="btn-l3">Run Level 3 (Multi-User, Recovery &amp; Audit)</button>
+    <button onclick="exportLatest()" id="btn-export" style="margin-left:auto">Export JSON Report</button>
+    <span id="run-status" class="sub">Idle</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total Scenarios</div><div class="kpi-val" id="k-total">—</div></div>
+    <div class="kpi"><div class="kpi-label">Passed</div><div class="kpi-val" id="k-pass" style="color:var(--ok)">—</div></div>
+    <div class="kpi"><div class="kpi-label">Failed</div><div class="kpi-val" id="k-fail" style="color:var(--bad)">—</div></div>
+    <div class="kpi"><div class="kpi-label">Critical Failures</div><div class="kpi-val" id="k-crit" style="color:var(--bad)">—</div></div>
+    <div class="kpi"><div class="kpi-label">Warnings</div><div class="kpi-val" id="k-warn" style="color:var(--warn)">—</div></div>
+    <div class="kpi"><div class="kpi-label">Duration</div><div class="kpi-val" id="k-dur">—</div></div>
+  </div>
+
+  <section class="card">
+    <h2 id="report-heading">Latest Execution Results</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Level</th><th>Category</th><th>Scenario</th><th>Status</th><th>Severity</th><th>Duration</th><th>Summary</th><th>Evidence</th></tr>
+      </thead>
+      <tbody id="results-body">
+        <tr><td colspan="9" class="sub">Click "Run All Tests" to execute live verification against http://localhost:4010</td></tr>
+      </tbody>
+    </table>
+    <div id="inspector"></div>
+  </section>
+
+  <section class="card">
+    <h2>Execution History</h2>
+    <table>
+      <thead><tr><th>Run ID</th><th>Scope</th><th>Started</th><th>Health</th><th>Passed / Total</th><th>Failed</th><th>Duration</th><th>Action</th></tr></thead>
+      <tbody id="history-body"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+let currentReport = null;
+
+async function fetchStatus() {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  const btns = ['btn-all','btn-l1','btn-l2','btn-l3'].map(id => document.getElementById(id));
+  btns.forEach(b => b.disabled = data.running);
+  document.getElementById('run-status').textContent = data.running
+    ? 'Running ' + data.runningScope + ' suite against live app…'
+    : (data.lastRunError ? 'Last run error: ' + data.lastRunError : 'Idle');
+
+  if (!currentReport && data.latest) {
+    renderReport(data.latest);
+  }
+  renderHistory(data.history || []);
+}
+
+async function triggerRun(scope) {
+  await fetch('/api/run', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ scope }),
+  });
+  currentReport = null;
+  await fetchStatus();
+}
+
+async function loadRun(runId) {
+  const res = await fetch('/api/reports/' + encodeURIComponent(runId));
+  if (res.ok) renderReport(await res.json());
+}
+
+function exportLatest() {
+  const id = currentReport ? currentReport.runId : 'latest';
+  window.open('/api/reports/' + encodeURIComponent(id) + '/export', '_blank');
+}
+
+function renderReport(r) {
+  currentReport = r;
+  const pill = document.getElementById('health-pill');
+  pill.textContent = r.health;
+  pill.className = 'health-pill health-' + r.health;
+
+  document.getElementById('k-total').textContent = r.summary.total;
+  document.getElementById('k-pass').textContent = r.summary.passed;
+  document.getElementById('k-fail').textContent = r.summary.failed;
+  document.getElementById('k-crit').textContent = r.summary.criticalFailures;
+  document.getElementById('k-warn').textContent = r.summary.warnings;
+  document.getElementById('k-dur').textContent = (r.durationMs / 1000).toFixed(1) + 's';
+  document.getElementById('report-heading').textContent = `Execution Results — ${r.runId} (${r.scope})`;
+
+  const tbody = document.getElementById('results-body');
+  tbody.innerHTML = r.results.map((item, idx) => `
+    <tr>
+      <td><b>${item.id}</b></td>
+      <td>L${item.level}</td>
+      <td>${item.category}</td>
+      <td>${item.scenario}</td>
+      <td><span class="badge ${item.status}">${item.status}</span></td>
+      <td>${item.severity}</td>
+      <td>${(item.durationMs / 1000).toFixed(1)}s</td>
+      <td>${item.actual}</td>
+      <td><button onclick="inspectResult(${idx})">Inspect</button></td>
+    </tr>
+  `).join('');
+
+  const firstFail = r.results.findIndex(x => x.status === 'FAIL');
+  if (firstFail >= 0) inspectResult(firstFail);
+  else document.getElementById('inspector').innerHTML = '';
+}
+
+function inspectResult(idx) {
+  const item = currentReport?.results[idx];
+  if (!item) return;
+  const ev = item.evidence || {};
+  const imgs = [ev.screenshot, ev.secondaryScreenshot].filter(Boolean).map(src => `<a href="${src}" target="_blank"><img src="${src}" alt="Evidence screenshot" /></a>`).join('');
+  document.getElementById('inspector').innerHTML = `
+    <div class="detail-box">
+      <div>
+        <h3>${item.id}: ${item.scenario} <span class="badge ${item.status}">${item.status}</span></h3>
+        <p><b>Expected:</b> ${item.expected}</p>
+        <p><b>Actual:</b> ${item.actual}</p>
+        <p class="sub">Timestamp: ${ev.timestamp}</p>
+        ${ev.reproduction_steps?.length ? '<b>Reproduction Steps:</b><ol>' + ev.reproduction_steps.map(s => `<li>${s}</li>`).join('') + '</ol>' : ''}
+        ${ev.consoleErrors?.length ? '<b>Browser Console Errors:</b><pre>' + ev.consoleErrors.join('\n') + '</pre>' : ''}
+        ${ev.networkErrors?.length ? '<b>5xx Network Errors:</b><pre>' + JSON.stringify(ev.networkErrors, null, 2) + '</pre>' : ''}
+        ${ev.apiSnapshot ? '<b>API Snapshot:</b><pre>' + JSON.stringify(ev.apiSnapshot, null, 2) + '</pre>' : ''}
+        ${ev.telemetrySnapshot ? '<b>Telemetry / UI Snapshot:</b><pre>' + JSON.stringify(ev.telemetrySnapshot, null, 2) + '</pre>' : ''}
+      </div>
+      <div>${imgs || '<div class="sub">No screenshot captured</div>'}</div>
+    </div>
+  `;
+}
+
+function renderHistory(hist) {
+  document.getElementById('history-body').innerHTML = hist.map(h => `
+    <tr>
+      <td>${h.runId}</td>
+      <td>${h.scope}</td>
+      <td>${new Date(h.startedAt).toLocaleString()}</td>
+      <td><span class="badge ${h.health === 'HEALTHY' ? 'PASS' : 'FAIL'}">${h.health}</span></td>
+      <td>${h.summary.passed} / ${h.summary.total}</td>
+      <td>${h.summary.failed}</td>
+      <td>${(h.durationMs / 1000).toFixed(1)}s</td>
+      <td><button onclick="loadRun('${h.runId}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+fetchStatus();
+setInterval(async () => {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  const btns = ['btn-all','btn-l1','btn-l2','btn-l3'].map(id => document.getElementById(id));
+  btns.forEach(b => b.disabled = data.running);
+  document.getElementById('run-status').textContent = data.running
+    ? 'Running ' + data.runningScope + ' suite against live app…'
+    : (data.lastRunError ? 'Last run error: ' + data.lastRunError : 'Idle');
+  if (!data.running && data.latest && (!currentReport || currentReport.runId !== data.latest.runId)) {
+    renderReport(data.latest);
+  }
+  renderHistory(data.history || []);
+}, 2500);
+</script>
+</body>
+</html>

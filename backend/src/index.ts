@@ -1,5 +1,8 @@
 import { config } from './config.js';
 import { createApp } from './app.js';
+import { AppDatabase } from './persistence/db.js';
+
+const db = await AppDatabase.open(config.dbPath);
 
 const { httpServer, sim, video } = createApp({
   simSharedSecret: config.simSharedSecret,
@@ -10,11 +13,15 @@ const { httpServer, sim, video } = createApp({
   videoRtspInternal: config.videoRtspInternal,
   videoWhepPublicUrl: config.videoWhepPublicUrl,
   videoSampleFiles: config.videoSampleFiles,
+  db,
 });
 
 httpServer.listen(config.port, () => {
   console.log(`[backend] listening on :${config.port}  (dashboard: http://localhost:${config.port}/dashboard)`);
 });
+
+process.on('SIGTERM', () => db.close());
+process.on('SIGINT', () => db.close());
 
 if (config.videoAutostart) {
   const autostart = async (attempt = 1): Promise<void> => {

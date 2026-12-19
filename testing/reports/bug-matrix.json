@@ -1,0 +1,136 @@
+{
+  "executedAt": "2026-12-19T05:59:09.890Z",
+  "bugResults": [
+    {
+      "bugId": "BUG-01",
+      "scope": "level1",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L1-03",
+          "scenario": "Duplicate Participation Guard on Rapid Double-Click Join",
+          "actual": "Duplicate participation detected! API active entries for QA-DoubleClick=2, UI rows=2.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-56-06-434Z_L1-03_main.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-02",
+      "scope": "level1",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L1-02",
+          "scenario": "End-to-End Incident Lifecycle & Closure Persistence",
+          "actual": "Status mismatch after End Incident: UI after reload='active', API status='active'.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-56-14-056Z_L1-02_main.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-03",
+      "scope": "level2",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L2-02",
+          "scenario": "Map & Geospatial Coordinate Parity",
+          "actual": "Coordinate mismatch! drone-1 map=(18.5613, 73.695823) vs sim=(18.561300, 73.694400) [150.0m off]; drone-2 delta=150.0m.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-56-21-647Z_L2-02_main.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-04",
+      "scope": "level2",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L2-04",
+          "scenario": "Telemetry Freshness & Video Freeze Detection",
+          "actual": "Detection failure: telemetryBadgeDuringFault=fresh (ok=false), videoBadgeDuringFreeze=frozen (ok=true).",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-56-45-643Z_L2-04_stale_telemetry.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-05",
+      "scope": "level2",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L2-03",
+          "scenario": "Video Stream Association & Drone Switching",
+          "actual": "Stream association mismatch! Header=\"FPV · Drone 2\", data-drone-id=\"drone-2\", url1=\"http://localhost:8889/drone-1/whep\", url2=\"http://localhost:8889/drone-1/whep\".",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-57-11-836Z_L2-03_main.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-06",
+      "scope": "level3",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L3-01",
+          "scenario": "Multi-User Real-Time Marker, Group Chat & DM Sync",
+          "actual": "Synchronization failure: markerSynced=false, bobDmTargetFound=true.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-57-34-142Z_L3-01_bob.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-07",
+      "scope": "level3",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L3-02",
+          "scenario": "Browser Refresh & Late-Joiner State Hydration",
+          "actual": "locator.waitFor: Error: strict mode violation: getByTestId('chat-messages').getByText('Sector Clear') resolved to 2 elements:\n    1) <div class=\"chat-text\">Sector Clear</div> aka getByText('Sector Clear').first()\n    2) <div class=\"chat-text\">Sector Clear</div> aka getByText('Sector Clear').nth(1)\n\nCall log:\n\u001b[2m  - waiting for getByTestId('chat-messages').getByText('Sector Clear') to be visible\u001b[22m\n",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-57-54-490Z_L3-02_main.png"
+        },
+        {
+          "id": "L3-03",
+          "scenario": "Socket Disconnection & Duplicate-Free Recovery",
+          "actual": "Duplicate messages detected after reconnect! UI count=2, API count=2.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-57-54-490Z_L3-03_main.png"
+        }
+      ]
+    },
+    {
+      "bugId": "BUG-08",
+      "scope": "level3",
+      "health": "UNHEALTHY",
+      "exitCode": 1,
+      "detectedScenarios": [
+        {
+          "id": "L3-04",
+          "scenario": "Closed Incident Audit History & Actor Attribution",
+          "actual": "Audit integrity gap: hasLeftEvent=false, markerActor=Alice-Audit, hasEndedEvt=true.",
+          "screenshot": "/evidence/screenshots/run-2026-12-19T05-58-09-512Z_L3-04_main.png"
+        }
+      ]
+    }
+  ],
+  "cleanRun": {
+    "runId": "run-2026-12-19T05-58-26-651Z",
+    "health": "UNHEALTHY",
+    "exitCode": 1,
+    "summary": {
+      "total": 12,
+      "passed": 11,
+      "failed": 1,
+      "warnings": 0,
+      "inconclusive": 0,
+      "criticalFailures": 1
+    }
+  }
+}
